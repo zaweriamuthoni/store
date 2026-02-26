@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zaweria Store Business</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#f4f4f4;
+}
+
+header{
+background:#ff8800;
+color:white;
+display:flex;
+justify-content:space-between;
+padding:15px 30px;
+align-items:center;
+}
+
+button{
+padding:6px 10px;
+border:none;
+cursor:pointer;
+background:#ff8800;
+color:white;
+border-radius:5px;
+}
+
+.products{
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+padding:30px;
+justify-content:center;
+}
+
+.card{
+background:white;
+padding:15px;
+width:220px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.section{
+display:none;
+padding:30px;
+text-align:center;
+}
+
+input{
+padding:8px;
+margin:5px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div>Zaweria Store</div>
+<div>
+<button onclick="showShop()">Shop</button>
+<button onclick="showLogin()">Login</button>
+<button onclick="showAdmin()">Admin</button>
+<button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+</div>
+</header>
+
+<!-- SHOP -->
+<section id="shop">
+<div class="products" id="productList"></div>
+</section>
+
+<!-- LOGIN -->
+<section class="section" id="login">
+<h2>Login / Signup</h2>
+<input type="text" id="username" placeholder="Username"><br>
+<input type="password" id="password" placeholder="Password"><br>
+<button onclick="signup()">Signup</button>
+<button onclick="login()">Login</button>
+</section>
+
+<!-- ADMIN -->
+<section class="section" id="admin">
+<h2>Admin Dashboard</h2>
+<input type="text" id="pname" placeholder="Product Name">
+<input type="number" id="pprice" placeholder="Price">
+<button onclick="addProduct()">Add Product</button>
+<h3>Orders</h3>
+<div id="orders"></div>
+</section>
+
+<!-- CART -->
+<section class="section" id="cartSection">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<h3>Total: Ksh <span id="total">0</span></h3>
+<button onclick="checkout()">Checkout</button>
+</section>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [
+{name:"Smart Watch", price:2800},
+{name:"Sneakers", price:4200}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+function displayProducts(){
+let container=document.getElementById("productList");
+container.innerHTML="";
+products.forEach((p,index)=>{
+container.innerHTML+=`
+<div class="card">
+<h3>${p.name}</h3>
+<p>Ksh ${p.price}</p>
+<button onclick="addToCart(${index})">Add to Cart</button>
+</div>`;
+});
+}
+
+displayProducts();
+updateCart();
+
+function addToCart(index){
+cart.push(products[index]);
+localStorage.setItem("cart",JSON.stringify(cart));
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("cartCount").innerText=cart.length;
+let items=document.getElementById("cartItems");
+items.innerHTML="";
+let total=0;
+cart.forEach(item=>{
+items.innerHTML+=`<p>${item.name} - Ksh ${item.price}</p>`;
+total+=item.price;
+});
+document.getElementById("total").innerText=total;
+}
+
+function checkout(){
+if(cart.length===0){alert("Cart Empty");return;}
+orders.push(cart);
+localStorage.setItem("orders",JSON.stringify(orders));
+cart=[];
+localStorage.removeItem("cart");
+updateCart();
+alert("Order Placed Successfully 🎉");
+}
+
+function signup(){
+let u=document.getElementById("username").value;
+let p=document.getElementById("password").value;
+users.push({u,p});
+localStorage.setItem("users",JSON.stringify(users));
+alert("Account Created");
+}
+
+function login(){
+alert("Login Successful");
+}
+
+function addProduct(){
+let name=document.getElementById("pname").value;
+let price=document.getElementById("pprice").value;
+products.push({name,price});
+localStorage.setItem("products",JSON.stringify(products));
+displayProducts();
+alert("Product Added");
+}
+
+function showShop(){
+hideAll();
+document.getElementById("shop").style.display="block";
+}
+
+function showLogin(){
+hideAll();
+document.getElementById("login").style.display="block";
+}
+
+function showAdmin(){
+hideAll();
+document.getElementById("admin").style.display="block";
+showOrders();
+}
+
+function openCart(){
+hideAll();
+document.getElementById("cartSection").style.display="block";
+}
+
+function hideAll(){
+document.getElementById("login").style.display="none";
+document.getElementById("admin").style.display="none";
+document.getElementById("cartSection").style.display="none";
+}
+
+function showOrders(){
+let container=document.getElementById("orders");
+container.innerHTML="";
+orders.forEach((order,i)=>{
+container.innerHTML+=`<p>Order ${i+1} - ${order.length} items</p>`;
+});
+}
+</script>
+
+</body>
+</html>
